@@ -5,7 +5,7 @@
 This .NET 10 solution contains two architecture examples, grouped in `Hexagonal.slnx`:
 
 - `MinimalArchitecture/` contains `Api`, `ConsoleApp`, `Domain`, `JsonRepository`, and `XMLRepository` projects. It demonstrates ports and adapters with alternative persistence adapters.
-- `3LayersArchitecture/` contains `Domain`, `Application`, `Repository`, and API/console adapters. The API currently exposes `Item` and `Note` operations; the repository uses Entity Framework Core and SQL Server.
+- `3LayersArchitecture/` contains `Domain`, `Application`, `Repository`, and API/console adapters. The API currently exposes `Item` and `Note` operations; the repository uses Entity Framework Core with PostgreSQL (Npgsql) and code-first migrations.
 
 Keep the examples distinct. Do not move types or registrations between them unless the request explicitly asks for it.
 
@@ -46,7 +46,9 @@ For an isolated change, build the smallest affected project. The solution curren
 - Return client error responses for invalid request data and `404 Not Found` for missing resources; do not turn validation failures into server errors.
 - Use `AsNoTracking()` for read-only EF Core queries, pass cancellation tokens to EF operations, and use UTC timestamps for persisted creation times.
 - `ItemsDbContext` maps `ItemModel` and `NoteModel`; preserve the required Note-to-Item foreign key relationship and cascade behavior unless a requirement changes it.
-- Keep the configured connection string in the API's `appsettings.json` unless asked to change configuration. Do not replace it with a guessed value.
+- Use Npgsql and PostgreSQL for both the API and console composition roots; keep EF Core migrations in `Repository` and apply schema changes through `dotnet ef database update`.
+- Configure PostgreSQL with `Host=localhost`, `Port=5432`, and `Username=postgres`. Supply the password through `ConnectionStrings__DefaultConnection` (or another untracked secret provider); never commit database credentials.
+- Keep the non-secret connection defaults in each adapter's `appsettings.json` unless asked to change configuration.
 
 ## `MinimalArchitecture` conventions
 

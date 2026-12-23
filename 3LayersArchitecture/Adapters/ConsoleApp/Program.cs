@@ -18,7 +18,7 @@ string connectionString = configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' it's not configured appsettings.json.");
 
 await using var serviceProvider = new ServiceCollection()
-    .AddDbContext<ItemsDbContext>(options => options.UseSqlServer(connectionString))
+    .AddDbContext<ItemsDbContext>(options => options.UseNpgsql(connectionString))
     .AddScoped<IMapper<ItemModel, Item>, ItemMapper>()
     .AddScoped<ItemModelFactory>()
     .AddScoped<IRepository<Item>, ItemRepository>()
